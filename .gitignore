@@ -1,0 +1,16 @@
+# Dependencies & virtualenvs
+.env
+*.env
+backend/env/
+backend/venv/
+frontend/node_modules/
+
+# Build & static outputs
+frontend/dist/
+backend/staticfiles/
+backend/db.sqlite3
+
+# Python cache
+**/__pycache__/
+*.pyc
+.DS_Store

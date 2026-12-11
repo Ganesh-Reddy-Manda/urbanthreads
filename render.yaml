@@ -1,0 +1,42 @@
+databases:
+  - name: urbanthreads-db
+    plan: free
+    databaseName: urbanthreads
+    user: urbanthreads
+
+services:
+  - type: web
+    name: urbanthreads-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn config.wsgi:application"
+    healthCheckPath: "/"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: urbanthreads-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://urbanthreads-frontend.onrender.com"
+
+  - type: web
+    name: urbanthreads-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: "npm install && npm run build"
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: "https://urbanthreads-backend.onrender.com"
